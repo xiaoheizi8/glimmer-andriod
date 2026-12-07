@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 获取验证码：描边幽灵按钮，倒计时禁用时收缩存在感 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#1F1A12" />
+            <stroke android:width="1dp" android:color="#4A3D28" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="#0B0B0A" />
+            <stroke android:width="1dp" android:color="#1C1C1A" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#111010" />
+            <stroke android:width="1dp" android:color="#383024" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+</selector>

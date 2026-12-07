@@ -1,0 +1,62 @@
+plugins {
+    alias(libs.plugins.androidApplication)
+}
+
+android {
+    namespace 'cn.yzfy.glimmer'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "cn.yzfy.glimmer"
+        minSdk 28
+        targetSdk 34
+        versionCode 1
+        versionName "0.1.0-m1"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        debug {
+            // M1 联调：本地 glimmer-server（模拟器经 10.0.2.2 访问宿主 8080）
+            buildConfigField "String", "API_BASE", '"http://10.0.2.2:8080/"'
+        }
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField "String", "API_BASE", '"https://api.weiguang.example/"'
+        }
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+
+    implementation libs.appcompat
+    implementation libs.material
+    implementation libs.constraintlayout
+    implementation libs.recyclerview
+
+    // 网络：REST + SSE 流式 + JSON
+    implementation libs.retrofit
+    implementation libs.retrofit.converter.gson
+    implementation libs.gson
+    implementation libs.okhttp
+    implementation libs.okhttp.sse
+    debugImplementation libs.logging.interceptor
+
+    // 本地缓存（消息游标同步）+ 令牌加密存储
+    implementation libs.room.runtime
+    annotationProcessor libs.room.compiler
+    implementation libs.security.crypto
+
+    testImplementation libs.junit
+    androidTestImplementation libs.androidx.test.ext.junit
+    androidTestImplementation libs.espresso.core
+}

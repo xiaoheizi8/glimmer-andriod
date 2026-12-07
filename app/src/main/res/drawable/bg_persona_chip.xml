@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 人格 chip：选中态暖描边+暖字，未选中灰沉（纯 selector，切换在代码里 setSelected） -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#1C1712" />
+            <stroke android:width="1dp" android:color="#6E5632" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#151310" />
+            <stroke android:width="1dp" android:color="#3A352E" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#101010" />
+            <stroke android:width="1dp" android:color="#262626" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</selector>

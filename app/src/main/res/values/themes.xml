@@ -1,0 +1,15 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- 微光：OLED 纯黑基调（PRD 视觉硬指标） -->
+    <style name="Base.Theme.Glimmer" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/glimmer_bg</item>
+        <item name="android:statusBarColor">@color/glimmer_bg</item>
+        <item name="android:navigationBarColor">@color/glimmer_bg</item>
+        <item name="android:textColorPrimary">@color/glimmer_text</item>
+        <item name="android:textColorSecondary">@color/glimmer_text_dim</item>
+        <item name="colorPrimary">@color/glimmer_glow</item>
+        <item name="colorControlActivated">@color/glimmer_glow</item> <!-- 光标/选中态走暖光 -->
+        <item name="colorSurface">@color/glimmer_surface</item>
+    </style>
+
+    <style name="Theme.Glimmer" parent="Base.Theme.Glimmer" />
+</resources>

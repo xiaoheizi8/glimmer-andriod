@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 主按钮：常态暖微光渐变 / 按下加深 / 禁用灰沉（防重复提交态） -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#B8813C" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="#1C1B18" />
+            <stroke android:width="1dp" android:color="#2A2824" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#E3AE70"
+                android:endColor="#D9A05B" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+</selector>

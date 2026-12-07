@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 校验失败抖动：左右摆 3 个来回 -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="55"
+    android:fromXDelta="0"
+    android:interpolator="@android:interpolator/accelerate_decelerate"
+    android:repeatCount="5"
+    android:repeatMode="reverse"
+    android:toXDelta="12dp" />

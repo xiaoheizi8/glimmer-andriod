@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- 微光 OLED 深色系：纯黑底 + 暖微光强调 -->
+    <color name="glimmer_bg">#FF000000</color>
+    <color name="glimmer_surface">#FF0A0A0A</color>
+    <color name="glimmer_text">#FFE8E6E1</color>
+    <color name="glimmer_text_dim">#FF7A7A75</color>
+    <color name="glimmer_glow">#FFD9A05B</color>
+</resources>
