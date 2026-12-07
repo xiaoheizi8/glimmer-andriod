@@ -9,7 +9,7 @@
 | 页面 | 能力 |
 |---|---|
 | 登录/注册 | 邮箱验证码注册、密码登录、401 自动 refresh 重放、忘记密码（验证码重置，重置后其他设备下线） |
-| 聊天 | 三人格切换（知晚·倾听 / 予澈·分析 / 雨停·陪伴）、SSE 流式双气泡、图片理解（本地图压缩上传）、会话列表多线程 |
+| 聊天 | 三人格切换（知晚·倾听 / 予澈·分析 / 雨停·陪伴）、SSE 流式双气泡、图片理解（本地图压缩上传）、表情包气泡（服务端 `[[sticker:url]]` 标记渲染，GIF 原生动图）、会话列表多线程 |
 | 语音通话 | WebSocket 实时对话：流式字幕 + 24kHz PCM 音频边说边播、「🛑 打断」随时插话（barge-in） |
 | 它记得的事 | 长期记忆列表/语义搜索（相似度角标）、长按钉住与删除 |
 | 设置 | 默认人格、主动关怀开关、免打扰时段、每日关怀上限、退出登录 |
@@ -21,6 +21,7 @@
 - 网络：Retrofit + Gson；聊天 SSE 走 okhttp-sse；语音走 okhttp WebSocket（`VoiceWsClient`）。
 - 本地：Room 增量同步消息与会话；令牌与敏感数据存 EncryptedSharedPreferences（`SessionStore`）。
 - 语音下行协议 v1：文本帧 `meta/delta/sentence/audio_begin/done/error` + 二进制帧 PCM16 mono 24000，`AudioTrack` MODE_STREAM 阻塞写自然节流。
+- 表情包：assistant 消息内 `[[sticker:url]]` 标记由 `ChatAdapter` 摘出渲染独立气泡；`NetImage` 用 `ImageDecoder + AnimatedImageDrawable` 播 GIF（API 28 原生，零图片库依赖）；流式半截标记隐藏，Room 存原文标记。
 - 网络安全：debug 仅对模拟器/本机放行明文（`network_security_config`），生产强制 HTTPS。
 
 ## 构建与运行
