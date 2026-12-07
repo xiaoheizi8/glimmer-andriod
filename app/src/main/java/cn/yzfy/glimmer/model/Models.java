@@ -79,4 +79,49 @@ public final class Models {
         public String url;
         public long size;
     }
+
+    /** 记忆条目（GET /api/memories | /api/memories/search） */
+    public static class MemoryItem {
+        public long id;
+        public String modality;
+        public String summary;
+        public List<String> keywords;
+        public List<String> tags;
+        public Double heat;
+        public Boolean pinned;
+        public String occurredAt;
+        public String createdAt;
+        public Double score;      // 仅搜索返回
+        public Boolean degraded;  // 解密失败
+    }
+
+    /** 用户设置（GET/PUT /api/settings） */
+    public static class SettingInfo {
+        public String personaCode;
+        public Boolean careEnabled;
+        public String quietStart;   // HH:mm
+        public String quietEnd;
+        public Integer maxCarePerDay;
+    }
+
+    /** 账单（GET /api/billing/summary） */
+    public static class BillingDay {
+        public String day;
+        public String provider;
+        public String kind;
+        public long calls;
+        public long promptTokens;
+        public long completionTokens;
+        public Double cost;
+    }
+
+    public static class BillingSummary {
+        public String from;
+        public String to;
+        public long totalCalls;
+        public long totalPromptTokens;
+        public long totalCompletionTokens;
+        public Double totalCost;
+        public List<BillingDay> days;
+    }
 }

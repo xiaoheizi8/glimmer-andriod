@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/reset_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/glimmer_bg"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:letterSpacing="0.25"
+        android:text="找回微光"
+        android:textColor="@color/glimmer_glow"
+        android:textSize="20sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="邮箱验证码重置，重置后其他设备会退出"
+        android:textColor="@color/glimmer_text_dim"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="26dp"
+        android:background="@drawable/bg_login_card"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <EditText
+            android:id="@+id/et_email"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:background="@drawable/bg_field"
+            android:hint="注册邮箱"
+            android:inputType="textEmailAddress"
+            android:paddingHorizontal="14dp"
+            android:textColor="@color/glimmer_text"
+            android:textColorHint="@color/glimmer_text_dim"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/et_code"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_field"
+                android:hint="验证码"
+                android:inputType="number"
+                android:maxLength="6"
+                android:paddingHorizontal="14dp"
+                android:textColor="@color/glimmer_text"
+                android:textColorHint="@color/glimmer_text_dim"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/btn_code"
+                android:layout_width="wrap_content"
+                android:layout_height="46dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_btn_code"
+                android:minWidth="110dp"
+                android:stateListAnimator="@null"
+                android:text="获取验证码"
+                android:textAllCaps="false"
+                android:textColor="#FF1A1408"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/et_pass"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_field"
+            android:hint="新密码（至少 8 位）"
+            android:inputType="textPassword"
+            android:paddingHorizontal="14dp"
+            android:textColor="@color/glimmer_text"
+            android:textColorHint="@color/glimmer_text_dim"
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/btn_reset"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_btn_glow"
+            android:stateListAnimator="@null"
+            android:text="重置密码"
+            android:textColor="@color/btn_primary_text"
+            android:textSize="16sp" />
+    </LinearLayout>
+</LinearLayout>

@@ -45,6 +45,16 @@
                 android:textSize="11sp" />
 
             <TextView
+                android:id="@+id/btn_voice_call"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:text="🎙 通话"
+                android:textColor="@color/glimmer_text_dim"
+                android:textSize="12sp" />
+
+            <TextView
                 android:id="@+id/btn_convs"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -53,6 +63,16 @@
                 android:text="☰ 对话"
                 android:textColor="@color/glimmer_text_dim"
                 android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/btn_more"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:text="⋯"
+                android:textColor="@color/glimmer_text_dim"
+                android:textSize="16sp" />
         </LinearLayout>
     </LinearLayout>
 

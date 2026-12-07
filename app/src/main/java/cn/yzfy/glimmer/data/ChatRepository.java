@@ -84,10 +84,137 @@ public class ChatRepository {
     }
 
     public void logout() {
+        // 先吊销服务端令牌（尽力而为），再清本地
+        Map<String, String> body = new HashMap<>();
+        String rt = store.refresh();
+        if (rt != null) {
+            body.put("refreshToken", rt);
+        }
+        try {
+            ApiClient.api().logout(body).enqueue(new Callback<Models.ApiResponse<Object>>() {
+                @Override
+                public void onResponse(retrofit2.Call<Models.ApiResponse<Object>> call,
+                                       Response<Models.ApiResponse<Object>> resp) {
+                }
+
+                @Override
+                public void onFailure(retrofit2.Call<Models.ApiResponse<Object>> call, Throwable t) {
+                }
+            });
+        } catch (Exception ignore) {
+        }
         store.clear();
         bg.execute(() -> {
             db.getOpenHelper().getWritableDatabase().delete("message", null, null);
             db.getOpenHelper().getWritableDatabase().delete("conversation", null, null);
+        });
+    }
+
+    public void resetPassword(String email, String code, String newPassword, SimpleCallback cb) {
+        Map<String, String> body = new HashMap<>();
+        body.put("email", email);
+        body.put("code", code);
+        body.put("newPassword", newPassword);
+        ApiClient.api().resetPassword(body).enqueue(rCb(cb, "重置失败"));
+    }
+
+    // ---------- 记忆管理 ----------
+
+    public interface MemoriesCallback {
+        void onOk(List<Models.MemoryItem> list);
+
+        void onFail(int code, String msg);
+    }
+
+    public void listMemories(int limit, MemoriesCallback cb) {
+        ApiClient.api().memories(limit).enqueue(memCb(cb));
+    }
+
+    public void searchMemories(String q, int topK, MemoriesCallback cb) {
+        ApiClient.api().searchMemories(q, topK).enqueue(memCb(cb));
+    }
+
+    public void pinMemory(long id, boolean pinned, SimpleCallback cb) {
+        Map<String, Boolean> body = new HashMap<>();
+        body.put("pinned", pinned);
+        ApiClient.api().pinMemory(id, body).enqueue(rCb(cb, "操作失败"));
+    }
+
+    public void deleteMemory(long id, SimpleCallback cb) {
+        ApiClient.api().deleteMemory(id).enqueue(rCb(cb, "删除失败"));
+    }
+
+    // ---------- 设置 / 账单 ----------
+
+    public interface SettingsCallback {
+        void onOk(Models.SettingInfo s);
+
+        void onFail(int code, String msg);
+    }
+
+    public interface BillingCallback {
+        void onOk(Models.BillingSummary s);
+
+        void onFail(int code, String msg);
+    }
+
+    public void getSettings(SettingsCallback cb) {
+        ApiClient.api().settings().enqueue(new Callback<Models.ApiResponse<Models.SettingInfo>>() {
+            @Override
+            public void onResponse(retrofit2.Call<Models.ApiResponse<Models.SettingInfo>> call,
+                                   Response<Models.ApiResponse<Models.SettingInfo>> resp) {
+                Models.ApiResponse<Models.SettingInfo> r = resp.body();
+                if (r != null && r.ok() && r.data != null) {
+                    main.post(() -> cb.onOk(r.data));
+                } else {
+                    main.post(() -> cb.onFail(r == null ? resp.code() : r.code, "读取设置失败"));
+                }
+            }
+
+            @Override
+            public void onFailure(retrofit2.Call<Models.ApiResponse<Models.SettingInfo>> call, Throwable t) {
+                main.post(() -> cb.onFail(-1, "网络不可达"));
+            }
+        });
+    }
+
+    public void updateSettings(Models.SettingInfo patch, SettingsCallback cb) {
+        ApiClient.api().updateSettings(patch).enqueue(new Callback<>() {
+            @Override
+            public void onResponse(retrofit2.Call<Models.ApiResponse<Models.SettingInfo>> call,
+                                   Response<Models.ApiResponse<Models.SettingInfo>> resp) {
+                Models.ApiResponse<Models.SettingInfo> r = resp.body();
+                if (r != null && r.ok() && r.data != null) {
+                    main.post(() -> cb.onOk(r.data));
+                } else {
+                    main.post(() -> cb.onFail(r == null ? resp.code() : r.code, "保存失败"));
+                }
+            }
+
+            @Override
+            public void onFailure(retrofit2.Call<Models.ApiResponse<Models.SettingInfo>> call, Throwable t) {
+                main.post(() -> cb.onFail(-1, "网络不可达"));
+            }
+        });
+    }
+
+    public void billingSummary(String from, String to, BillingCallback cb) {
+        ApiClient.api().billing(from, to).enqueue(new Callback<Models.ApiResponse<Models.BillingSummary>>() {
+            @Override
+            public void onResponse(retrofit2.Call<Models.ApiResponse<Models.BillingSummary>> call,
+                                   Response<Models.ApiResponse<Models.BillingSummary>> resp) {
+                Models.ApiResponse<Models.BillingSummary> r = resp.body();
+                if (r != null && r.ok() && r.data != null) {
+                    main.post(() -> cb.onOk(r.data));
+                } else {
+                    main.post(() -> cb.onFail(r == null ? resp.code() : r.code, "读取账单失败"));
+                }
+            }
+
+            @Override
+            public void onFailure(retrofit2.Call<Models.ApiResponse<Models.BillingSummary>> call, Throwable t) {
+                main.post(() -> cb.onFail(-1, "网络不可达"));
+            }
         });
     }
 
@@ -329,6 +456,48 @@ public class ChatRepository {
 
             @Override
             public void onFailure(retrofit2.Call<Object> call, Throwable t) {
+                main.post(() -> cb.onFail(-1, "网络不可达"));
+            }
+        };
+    }
+
+    /** R<对象/空> 通用：成功 onOk，失败给 msg */
+    private Callback<Models.ApiResponse<Object>> rCb(SimpleCallback cb, String failMsg) {
+        return new Callback<>() {
+            @Override
+            public void onResponse(retrofit2.Call<Models.ApiResponse<Object>> call,
+                                   Response<Models.ApiResponse<Object>> resp) {
+                Models.ApiResponse<Object> r = resp.body();
+                if (r != null && r.ok()) {
+                    main.post(cb::onOk);
+                } else {
+                    main.post(() -> cb.onFail(r == null ? resp.code() : r.code,
+                            r == null || r.msg == null ? failMsg : r.msg));
+                }
+            }
+
+            @Override
+            public void onFailure(retrofit2.Call<Models.ApiResponse<Object>> call, Throwable t) {
+                main.post(() -> cb.onFail(-1, "网络不可达"));
+            }
+        };
+    }
+
+    private Callback<Models.ApiResponse<List<Models.MemoryItem>>> memCb(MemoriesCallback cb) {
+        return new Callback<>() {
+            @Override
+            public void onResponse(retrofit2.Call<Models.ApiResponse<List<Models.MemoryItem>>> call,
+                                   Response<Models.ApiResponse<List<Models.MemoryItem>>> resp) {
+                Models.ApiResponse<List<Models.MemoryItem>> r = resp.body();
+                if (r != null && r.ok() && r.data != null) {
+                    main.post(() -> cb.onOk(r.data));
+                } else {
+                    main.post(() -> cb.onFail(r == null ? resp.code() : r.code, "读取记忆失败"));
+                }
+            }
+
+            @Override
+            public void onFailure(retrofit2.Call<Models.ApiResponse<List<Models.MemoryItem>>> call, Throwable t) {
                 main.post(() -> cb.onFail(-1, "网络不可达"));
             }
         };

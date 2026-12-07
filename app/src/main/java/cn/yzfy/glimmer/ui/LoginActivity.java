@@ -76,6 +76,14 @@ public class LoginActivity extends AppCompatActivity {
             registerMode = !registerMode;
             renderMode(true);
         });
+        findViewById(R.id.tv_forget).setOnClickListener(v -> {
+            Intent i = new Intent(this, ResetPasswordActivity.class);
+            String em = emailEt.getText().toString().trim();
+            if (!TextUtils.isEmpty(em)) {
+                i.putExtra("email", em);
+            }
+            startActivity(i);
+        });
         codeBtn.setOnClickListener(v -> sendCode());
         primaryBtn.setOnClickListener(v -> {
             if (busy) {

@@ -101,7 +101,46 @@ public class ChatActivity extends AppCompatActivity {
         attach.setAlpha(0.55f);
         findViewById(R.id.btn_convs).setOnClickListener(v ->
                 startActivity(new Intent(this, cn.yzfy.glimmer.ui.ConversationsActivity.class)));
+        findViewById(R.id.btn_voice_call).setOnClickListener(v ->
+                startActivity(new Intent(this, cn.yzfy.glimmer.ui.VoiceActivity.class)));
+        findViewById(R.id.btn_more).setOnClickListener(v -> showMoreMenu(v));
         loadPersonas();
+    }
+
+    /** ⋯ 菜单：记忆 / 设置 / 账单 / 退出 */
+    private void showMoreMenu(android.view.View anchor) {
+        android.widget.PopupMenu menu = new android.widget.PopupMenu(
+                new android.view.ContextThemeWrapper(this,
+                        com.google.android.material.R.style.ThemeOverlay_Material3_Dark), anchor);
+        menu.getMenu().add("它记得的事");
+        menu.getMenu().add("设置");
+        menu.getMenu().add("用量账单");
+        menu.getMenu().add("退出登录");
+        menu.setOnMenuItemClickListener(mi -> {
+            String t = mi.getTitle().toString();
+            if ("它记得的事".equals(t)) {
+                startActivity(new Intent(this, cn.yzfy.glimmer.ui.MemoriesActivity.class));
+            } else if ("设置".equals(t)) {
+                startActivity(new Intent(this, cn.yzfy.glimmer.ui.SettingsActivity.class));
+            } else if ("用量账单".equals(t)) {
+                startActivity(new Intent(this, cn.yzfy.glimmer.ui.BillingActivity.class));
+            } else {
+                new androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setTitle("退出登录")
+                        .setMessage("这台设备会清空本地记录，其他设备也会退出。")
+                        .setPositiveButton("退出", (d, w) -> {
+                            repo.logout();
+                            Intent i = new Intent(this, cn.yzfy.glimmer.ui.LoginActivity.class);
+                            i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            startActivity(i);
+                            finishAffinity();
+                        })
+                        .setNegativeButton("再想想", null)
+                        .show();
+            }
+            return true;
+        });
+        menu.show();
     }
 
     /** 选图 → 端侧压缩（长边≤1280、≤500KB）→ 挂到发送按钮待发 */

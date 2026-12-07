@@ -11,6 +11,7 @@ import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.Multipart;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Part;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
@@ -56,4 +57,41 @@ public interface GlimmerApi {
     @Multipart
     @POST("api/uploads")
     Call<Models.ApiResponse<Models.UploadResult>> upload(@Part MultipartBody.Part file);
+
+    // ---------- 账号收尾（M2/M3） ----------
+
+    /** 验证码重置密码（scene=reset） */
+    @POST("api/auth/password/reset")
+    Call<Models.ApiResponse<Object>> resetPassword(@Body Map<String, String> body);
+
+    /** 登出：服务端吊销 access(jti)+refresh */
+    @POST("api/auth/logout")
+    Call<Models.ApiResponse<Object>> logout(@Body Map<String, String> body);
+
+    // ---------- 记忆管理 ----------
+
+    @GET("api/memories")
+    Call<Models.ApiResponse<List<Models.MemoryItem>>> memories(@Query("limit") int limit);
+
+    @GET("api/memories/search")
+    Call<Models.ApiResponse<List<Models.MemoryItem>>> searchMemories(@Query("q") String q,
+                                                                     @Query("topK") int topK);
+
+    @POST("api/memories/{id}/pin")
+    Call<Models.ApiResponse<Object>> pinMemory(@Path("id") long id, @Body Map<String, Boolean> body);
+
+    @retrofit2.http.DELETE("api/memories/{id}")
+    Call<Models.ApiResponse<Object>> deleteMemory(@Path("id") long id);
+
+    // ---------- 设置 / 账单 ----------
+
+    @GET("api/settings")
+    Call<Models.ApiResponse<Models.SettingInfo>> settings();
+
+    @PUT("api/settings")
+    Call<Models.ApiResponse<Models.SettingInfo>> updateSettings(@Body Models.SettingInfo body);
+
+    @GET("api/billing/summary")
+    Call<Models.ApiResponse<Models.BillingSummary>> billing(@Query("from") String from,
+                                                            @Query("to") String to);
 }
