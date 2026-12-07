@@ -53,6 +53,17 @@ public final class Models {
         public String tagline;
         public String avatarKey;
         public Boolean isDefault;
+        public boolean custom;
+        /** 仅详情接口且本人 ugc 时返回（编辑回显） */
+        public String prompt;
+    }
+
+    /** 创建模板（/api/personas/templates） */
+    public static class PersonaTemplate {
+        public String name;
+        public String tagline;
+        public String avatarKey;
+        public String prompt;
     }
 
     public static class ConversationItem {

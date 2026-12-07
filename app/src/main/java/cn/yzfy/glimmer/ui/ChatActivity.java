@@ -30,10 +30,14 @@ import cn.yzfy.glimmer.R;
 import cn.yzfy.glimmer.core.SessionStore;
 import cn.yzfy.glimmer.data.ChatRepository;
 import cn.yzfy.glimmer.data.LocalMessage;
+import cn.yzfy.glimmer.net.ApiClient;
 import cn.yzfy.glimmer.net.ChatStreamClient;
 import cn.yzfy.glimmer.model.Models;
 import cn.yzfy.glimmer.util.ImageShrink;
 import okhttp3.sse.EventSource;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /**
  * M1 核心界面：流式聊天 + 三人格切换（listener/analyst/healer）。
@@ -62,6 +66,7 @@ public class ChatActivity extends AppCompatActivity {
     private ImageButton attach;
     private File pendingFile;          // 已压缩待发送的图
     private ActivityResultLauncher<String> pickImage;
+    private ActivityResultLauncher<Intent> personaEdit;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -97,6 +102,13 @@ public class ChatActivity extends AppCompatActivity {
         attach = findViewById(R.id.btn_attach);
         pickImage = registerForActivityResult(
                 new ActivityResultContracts.GetContent(), this::onImagePicked);
+        personaEdit = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                r -> {
+                    if (r.getResultCode() == RESULT_OK) {
+                        loadPersonas();   // 新建/修改后刷新人格栏
+                    }
+                });
         attach.setOnClickListener(v -> pickImage.launch("image/*"));
         attach.setAlpha(0.55f);
         findViewById(R.id.btn_convs).setOnClickListener(v ->
@@ -217,9 +229,103 @@ public class ChatActivity extends AppCompatActivity {
             lp.setMarginEnd(gap);
             chip.setLayoutParams(lp);
             chip.setOnClickListener(v -> selectPersona(p.code));
+            if (p.custom) {
+                chip.setOnLongClickListener(v -> {
+                    personaMenu(p);
+                    return true;
+                });
+            }
             personaBar.addView(chip);
         }
+        // 「＋」创造新角色
+        TextView add = new TextView(this);
+        add.setText("＋");
+        add.setTag("+");
+        add.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        add.setPadding(padH, padV, padH, padV);
+        add.setGravity(Gravity.CENTER);
+        add.setBackgroundResource(R.drawable.bg_persona_chip);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        alp.setMarginEnd(gap);
+        add.setLayoutParams(alp);
+        add.setOnClickListener(v -> personaEdit.launch(new Intent(this, PersonaEditActivity.class)));
+        personaBar.addView(add);
         updateChipStates();
+    }
+
+    /** 自建人格长按菜单：编辑设定 / 删除 */
+    private void personaMenu(Models.PersonaItem p) {
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(p.name)
+                .setItems(new String[]{"编辑设定", "删除这个角色"}, (d, which) -> {
+                    if (which == 0) {
+                        editPersona(p);
+                    } else {
+                        confirmDelete(p);
+                    }
+                })
+                .show();
+    }
+
+    private void editPersona(Models.PersonaItem p) {
+        ApiClient.api().personaDetail(p.code).enqueue(
+                new Callback<Models.ApiResponse<Models.PersonaItem>>() {
+                    @Override
+                    public void onResponse(Call<Models.ApiResponse<Models.PersonaItem>> call,
+                                          Response<Models.ApiResponse<Models.PersonaItem>> resp) {
+                        Models.ApiResponse<Models.PersonaItem> r = resp.body();
+                        if (r == null || r.code != 0 || r.data == null) {
+                            toast(r == null ? "加载失败" : r.msg);
+                            return;
+                        }
+                        personaEdit.launch(PersonaEditActivity.editIntent(
+                                ChatActivity.this, p, r.data.prompt));
+                    }
+
+                    @Override
+                    public void onFailure(Call<Models.ApiResponse<Models.PersonaItem>> call, Throwable t) {
+                        toast("网络不太顺，稍后再试");
+                    }
+                });
+    }
+
+    private void confirmDelete(Models.PersonaItem p) {
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("删除「" + p.name + "」")
+                .setMessage("TA 的对话历史还会保留，确定删除这个角色？")
+                .setNegativeButton("再想想", null)
+                .setPositiveButton("删除", (d, w) ->
+                        ApiClient.api().deletePersona(p.code).enqueue(new Callback<Models.ApiResponse<Object>>() {
+                            @Override
+                            public void onResponse(Call<Models.ApiResponse<Object>> call,
+                                                   Response<Models.ApiResponse<Object>> resp) {
+                                Models.ApiResponse<Object> r = resp.body();
+                                if (r != null && r.code == 0) {
+                                    toast("已删除");
+                                    if (p.code.equals(personaCode)) {
+                                        personaCode = "listener";   // 当前正用着被删的人格：回落默认
+                                        ui.edit().putString("persona", personaCode).apply();
+                                        convId = 0L;
+                                        streamIndex = -1L;
+                                        adapter.clear();
+                                    }
+                                    loadPersonas();
+                                } else {
+                                    toast(r == null ? "删除失败" : r.msg);
+                                }
+                            }
+
+                            @Override
+                            public void onFailure(Call<Models.ApiResponse<Object>> call, Throwable t) {
+                                toast("网络不太顺，稍后再试");
+                            }
+                        }))
+                .show();
+    }
+
+    private void toast(String s) {
+        Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
     }
 
     private void updateChipStates() {

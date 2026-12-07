@@ -39,6 +39,23 @@ public interface GlimmerApi {
     @GET("api/personas")
     Call<Models.ApiResponse<List<Models.PersonaItem>>> personas();
 
+    @GET("api/personas/templates")
+    Call<Models.ApiResponse<List<Models.PersonaTemplate>>> personaTemplates();
+
+    /** 新建自定义人格（端上保存成功后刷新列表即可，不取回实体） */
+    @POST("api/personas")
+    Call<Models.ApiResponse<Object>> createPersona(@Body Map<String, String> body);
+
+    /** 详情：本人 ugc 带 prompt（编辑回显） */
+    @GET("api/personas/{code}")
+    Call<Models.ApiResponse<Models.PersonaItem>> personaDetail(@Path("code") String code);
+
+    @PUT("api/personas/{code}")
+    Call<Models.ApiResponse<Object>> updatePersona(@Path("code") String code, @Body Map<String, String> body);
+
+    @retrofit2.http.DELETE("api/personas/{code}")
+    Call<Models.ApiResponse<Object>> deletePersona(@Path("code") String code);
+
     @GET("api/conversations")
     Call<Models.Page<Models.ConversationItem>> conversations(@Query("current") int current,
                                                              @Query("size") int size);
