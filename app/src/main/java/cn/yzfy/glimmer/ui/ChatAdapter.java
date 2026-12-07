@@ -115,7 +115,30 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
     @Override
     public void onBindViewHolder(@NonNull VH h, int pos) {
         Item it = items.get(pos);
-        h.text.setText(it.streaming ? it.content + " ▍" : it.content);
+        String content = it.content;
+        String sticker = null;
+        // 表情包标记：[[sticker:URL]] 摘出来渲染成图；流式中的半截标记（无闭合）直接藏掉不闪文本
+        int p = content.indexOf("[[sticker:");
+        if (p >= 0) {
+            int e = content.indexOf("]]", p);
+            if (e >= 0) {
+                sticker = content.substring(p + "[[sticker:".length(), e);
+                content = (content.substring(0, p) + content.substring(e + 2)).trim();
+            } else {
+                content = content.substring(0, p).trim();
+            }
+        }
+        boolean hasText = !content.isEmpty();
+        h.text.setVisibility(hasText ? View.VISIBLE : View.GONE);
+        h.text.setText(hasText ? (it.streaming ? content + " ▍" : content) : "");
+        if (h.sticker != null) {
+            if (sticker != null) {
+                h.sticker.setVisibility(View.VISIBLE);
+                NetImage.load(h.sticker, sticker);
+            } else {
+                NetImage.load(h.sticker, null);
+            }
+        }
         if (h.image != null) {
             NetImage.load(h.image, it.imageUrl);
         }
@@ -133,12 +156,14 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
     static class VH extends RecyclerView.ViewHolder {
         final TextView text;
         final ImageView image;
+        final ImageView sticker;
         final TextView memory;
 
         VH(View v) {
             super(v);
             text = v.findViewById(R.id.msg_text);
             image = v.findViewById(R.id.msg_image);
+            sticker = v.findViewById(R.id.msg_sticker);
             memory = v.findViewById(R.id.tv_memory);
         }
     }

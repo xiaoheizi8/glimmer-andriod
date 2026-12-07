@@ -29,4 +29,20 @@
         android:textColor="@color/glimmer_text"
         android:textIsSelectable="true"
         android:textSize="15sp" />
+
+    <!-- 表情包（[[sticker:url]] 标记渲染，GIF 动图） -->
+    <ImageView
+        android:id="@+id/msg_sticker"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="96dp"
+        android:adjustViewBounds="true"
+        android:background="@drawable/bg_sticker"
+        android:clipToOutline="true"
+        android:maxWidth="168dp"
+        android:maxHeight="168dp"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
 </LinearLayout>

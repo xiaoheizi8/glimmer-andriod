@@ -1,3 +1,8 @@
 
 *.log
 .gradle-cache
+
+.gradle/
+local.properties
+shots/
+build-out.txt
